@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher's Task Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --deped-green: #008543;
+            --deped-yellow: #FECB00;
+            --deped-blue: #0055A5;
+            --deped-red: #E31837;
+            --light-bg: #f8f9fa;
+            --light-gray: #e9ecef;
+            --medium-gray: #6c757d;
+            --dark-gray: #343a40;
+            --priority-urgent: #e74c3c;
+            --priority-mandatory: #3498db;
+            --priority-important: #f39c12;
+            --priority-optional: #2ecc71;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: auto 1fr;
+            min-height: 100vh;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--deped-green), var(--deped-blue));
+            color: white;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--deped-green);
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .header-title h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .header-title p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--deped-yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--deped-blue);
+            font-weight: bold;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: white;
+            padding: 1.5rem 0;
+            border-right: 1px solid var(--light-gray);
+            box-shadow: var(--shadow);
+            overflow-y: auto;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .menu-item {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--dark-gray);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(0, 133, 67, 0.05);
+            color: var(--deped-green);
+            border-left-color: var(--deped-green);
+        }
+
+        .menu-item.active {
+            background-color: rgba(0, 133, 67, 0.1);
+            color: var(--deped-green);
+            border-left-color: var(--deped-green);
+            font-weight: 600;
+        }
+
+        .menu-item i {
+            font-size: 1.2rem;
+            width: 24px;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem;
+            overflow-y: auto;
+            background-color: var(--light-bg);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h2 {
+            color: var(--deped-blue);
+            font-size: 1.8rem;
+        }
+
+        .date-display {
+            font-size: 1.1rem;
+            color: var(--medium-gray);
+            background-color: white;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+            border-top: 4px solid var(--deped-green);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .card-1 .card-icon { background-color: var(--deped-green); }
+        .card-2 .card-icon { background-color: var(--deped-blue); }
+        .card-3 .card-icon { background-color: var(--priority-urgent); }
+        .card-4 .card-icon { background-color: var(--priority-important); }
+
+        .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark-gray);
+        }
+
+        .card .count {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--deped-green);
+        }
+
+        /* Task Sections */
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--deped-green);
+        }
+
+        .section-title h3 {
+            color: var(--deped-blue);
+            font-size: 1.5rem;
+        }
+
+        .add-task-btn {
+            background-color: var(--deped-green);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+
+        .add-task-btn:hover {
+            background-color: var(--deped-blue);
+        }
+
+        .task-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .category-box {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .category-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .category-1 .category-icon { background-color: var(--deped-green); }
+        .category-2 .category-icon { background-color: var(--deped-blue); }
+        .category-3 .category-icon { background-color: #9b59b6; }
+        .category-4 .category-icon { background-color: #e67e22; }
+        .category-5 .category-icon { background-color: #1abc9c; }
+        .category-6 .category-icon { background-color: #34495e; }
+
+        .category-header h4 {
+            font-size: 1.3rem;
+            color: var(--dark-gray);
+        }
+
+        /* Task List */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .task-item {
+            background-color: white;
+            border-left: 4px solid var(--priority-optional);
+            border-radius: var(--radius);
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+
+        .task-item.urgent {
+            border-left-color: var(--priority-urgent);
+        }
+
+        .task-item.mandatory {
+            border-left-color: var(--priority-mandatory);
+        }
+
+        .task-item.important {
+            border-left-color: var(--priority-important);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--dark-gray);
+        }
+
+        .task-priority {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .priority-urgent { background-color: var(--priority-urgent); }
+        .priority-mandatory { background-color: var(--priority-mandatory); }
+        .priority-important { background-color: var(--priority-important); }
+        .priority-optional { background-color: var(--priority-optional); }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--medium-gray);
+            margin-top: 0.8rem;
+        }
+
+        .task-due-date {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .task-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--medium-gray);
+            transition: color 0.3s ease;
+        }
+
+        .task-btn:hover {
+            color: var(--deped-green);
+        }
+
+        .task-btn.complete:hover {
+            color: var(--priority-optional);
+        }
+
+        .task-btn.delete:hover {
+            color: var(--priority-urgent);
+        }
+
+        /* Calendar Section */
+        .calendar-container {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .calendar-nav-btn {
+            background-color: var(--light-gray);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--dark-gray);
+            transition: all 0.3s ease;
+        }
+
+        .calendar-nav-btn:hover {
+            background-color: var(--deped-green);
+            color: white;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            font-weight: 600;
+            padding: 0.5rem;
+            color: var(--deped-blue);
+            background-color: rgba(0, 85, 165, 0.1);
+            border-radius: 4px;
+        }
+
+        .calendar-day {
+            height: 80px;
+            border: 1px solid var(--light-gray);
+            padding: 0.3rem;
+            border-radius: 4px;
+            overflow-y: auto;
+        }
+
+        .calendar-day.today {
+            background-color: rgba(0, 133, 67, 0.1);
+            border: 2px solid var(--deped-green);
+        }
+
+        .day-number {
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .calendar-event {
+            font-size: 0.7rem;
+            padding: 0.1rem 0.3rem;
+            margin-bottom: 0.1rem;
+            border-radius: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            position: relative;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .calendar-event:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            z-index: 1000;
+            white-space: normal;
+            width: 200px;
+            max-height: 150px;
+            overflow-y: auto;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .event-deped {
+            background-color: rgba(0, 133, 67, 0.2);
+            border-left: 2px solid var(--deped-green);
+        }
+
+        .event-school {
+            background-color: rgba(0, 85, 165, 0.2);
+            border-left: 2px solid var(--deped-blue);
+        }
+
+        .event-urgent {
+            background-color: rgba(231, 76, 60, 0.2);
+            border-left: 2px solid var(--priority-urgent);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            width: 90%;
+            max-width: 600px;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background-color: var(--deped-green);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-gray);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--deped-green);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            background-color: var(--light-gray);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--deped-green);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--deped-blue);
+        }
+
+        .btn-secondary {
+            background-color: var(--medium-gray);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--dark-gray);
+        }
+
+        /* Settings Section */
+        .settings-section {
+            display: none;
+        }
+
+        .settings-section.active {
+            display: block;
+        }
+
+        .settings-container {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .settings-title {
+            color: var(--deped-blue);
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--deped-green);
+            padding-bottom: 1rem;
+        }
+
+        .settings-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .settings-tab {
+            padding: 0.8rem 1.5rem;
+            background: none;
+            border: none;
+            color: var(--medium-gray);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .settings-tab:hover {
+            color: var(--deped-green);
+        }
+
+        .settings-tab.active {
+            color: var(--deped-green);
+            border-bottom-color: var(--deped-green);
+        }
+
+        .settings-tab-content {
+            display: none;
+        }
+
+        .settings-tab-content.active {
+            display: block;
+        }
+
+        .profile-picture-section {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background-color: var(--light-bg);
+            border-radius: var(--radius);
+        }
+
+        .profile-picture-display {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            background-color: var(--deped-yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            box-shadow: var(--shadow);
+            object-fit: cover;
+        }
+
+        .profile-picture-display.has-image {
+            background-color: transparent;
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        #profile-picture-input {
+            display: none;
+        }
+
+        .upload-picture-btn {
+            background-color: var(--deped-green);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .upload-picture-btn:hover {
+            background-color: var(--deped-blue);
+        }
+
+        .settings-form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .settings-form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-gray);
+            font-size: 0.95rem;
+        }
+
+        .settings-form-group input,
+        .settings-form-group select,
+        .settings-form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .settings-form-group input:focus,
+        .settings-form-group select:focus,
+        .settings-form-group textarea:focus {
+            outline: none;
+            border-color: var(--deped-green);
+            box-shadow: 0 0 0 3px rgba(0, 133, 67, 0.1);
+        }
+
+        .settings-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .settings-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--light-gray);
+        }
+
+        .settings-actions .btn {
+            min-width: 120px;
+        }
+
+        .success-message {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: #27ae60;
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #27ae60;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .task-categories {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 992px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .task-categories {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .user-profile {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo-container">
+                <div class="logo">DTM</div>
+                <div class="header-title">
+                    <h1>Teacher's Task Manager</h1>
+                    <p>Streamlining workflows for Philippine public school teachers</p>
+                </div>
+            </div>
+            <div class="user-profile">
+                <div>
+                    <p><strong id="user-fullname">Teacher Name</strong></p>
+                    <p id="user-role">Role</p>
+                </div>
+                <div class="user-avatar" id="user-avatar">TN</div>
+                <button id="logout-btn" style="background-color: #e74c3c; color: white; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; margin-left: 1rem;">Logout</button>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" id="dashboard-menu-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="menu-item" id="all-tasks-menu-item">
+                    <i class="fas fa-tasks"></i>
+                    <span>All Tasks</span>
+                </a>
+                <a href="#" class="menu-item" id="calendar-menu-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Calendar</span>
+                </a>
+                <a href="#" class="menu-item" id="lesson-plans-menu-item">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Lesson Plans</span>
+                </a>
+                <a href="#" class="menu-item" id="school-forms-menu-item">
+                    <i class="fas fa-file-alt"></i>
+                    <span>School Forms</span>
+                </a>
+                <a href="#" class="menu-item" id="learner-progress-menu-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Learner Progress</span>
+                </a>
+                <a href="#" class="menu-item" id="meetings-events-menu-item">
+                    <i class="fas fa-users"></i>
+                    <span>Meetings & Events</span>
+                </a>
+                <a href="#" class="menu-item" id="professional-dev-menu-item">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Professional Dev</span>
+                </a>
+                <a href="#" class="menu-item" id="settings-menu-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Settings Section -->
+            <div class="settings-section" id="settings-section">
+                <div class="settings-container">
+                    <h2 class="settings-title">Settings</h2>
+                    
+                    <div class="settings-tabs">
+                        <button class="settings-tab active" data-tab="profile">
+                            <i class="fas fa-user"></i> Profile
+                        </button>
+                        <button class="settings-tab" data-tab="account">
+                            <i class="fas fa-lock"></i> Account
+                        </button>
+                        <button class="settings-tab" data-tab="appearance">
+                            <i class="fas fa-palette"></i> Appearance
+                        </button>
+                    </div>
+                    
+                    <!-- Profile Tab -->
+                    <div class="settings-tab-content active" data-content="profile">
+                        <div class="success-message" id="profile-success-msg">✓ Profile updated successfully!</div>
+                        
+                        <div class="profile-picture-section">
+                            <div class="profile-picture-display" id="profile-picture-display">👤</div>
+                            <p style="color: var(--medium-gray); margin-bottom: 1rem;">Profile Picture</p>
+                            <div class="file-upload-wrapper">
+                                <input type="file" id="profile-picture-input" accept="image/*">
+                                <button class="upload-picture-btn" id="upload-picture-btn">Choose Photo</button>
+                            </div>
+                            <p style="color: var(--medium-gray); font-size: 0.85rem; margin-top: 0.5rem;">JPG, PNG or GIF (Max 50MB)</p>
+                        </div>
+                        
+                        <form id="profile-form">
+                            <div class="settings-form-row">
+                                <div class="settings-form-group">
+                                    <label for="first-name">First Name *</label>
+                                    <input type="text" id="first-name" required>
+                                </div>
+                                <div class="settings-form-group">
+                                    <label for="last-name">Last Name *</label>
+                                    <input type="text" id="last-name" required>
+                                </div>
+                            </div>
+                            
+                            <div class="settings-form-group">
+                                <label for="email">Email Address *</label>
+                                <input type="email" id="email" required>
+                            </div>
+                            
+                            <div class="settings-form-row">
+                                <div class="settings-form-group">
+                                    <label for="role">Role *</label>
+                                    <select id="role" required>
+                                        <option value="teacher">Teacher</option>
+                                        <option value="admin">Administrator</option>
+                                        <option value="coordinator">Coordinator</option>
+                                    </select>
+                                </div>
+                                <div class="settings-form-group">
+                                    <label for="department">Department/Grade Level</label>
+                                    <input type="text" id="department" placeholder="e.g., Grade 5 or English Department">
+                                </div>
+                            </div>
+                            
+                            <div class="settings-form-group">
+                                <label for="contact-number">Contact Number</label>
+                                <input type="tel" id="contact-number" placeholder="+63 9XX XXX XXXX">
+                            </div>
+                            
+                            <div class="settings-form-group">
+                                <label for="bio">Bio/About Me</label>
+                                <textarea id="bio" rows="4" placeholder="Tell us a bit about yourself..."></textarea>
+                            </div>
+                            
+                            <div class="settings-actions">
+                                <button type="button" class="btn btn-secondary" id="reset-profile-btn">Reset</button>
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Account Tab -->
+                    <div class="settings-tab-content" data-content="account">
+                        <div class="success-message" id="account-success-msg">✓ Changes saved successfully!</div>
+                        
+                        <div class="settings-form-group">
+                            <label for="username">Username *</label>
+                            <input type="text" id="username" required>
+                        </div>
+                        
+                        <div class="settings-form-group">
+                            <label for="current-password">Current Password *</label>
+                            <input type="password" id="current-password" required>
+                        </div>
+                        
+                        <div class="settings-form-group">
+                            <label for="new-password">New Password</label>
+                            <input type="password" id="new-password" placeholder="Leave blank to keep current password">
+                        </div>
+                        
+                        <div class="settings-form-group">
+                            <label for="confirm-password">Confirm New Password</label>
+                            <input type="password" id="confirm-password" placeholder="Confirm your new password">
+                        </div>
+                        
+                        <div class="settings-actions">
+                            <button type="button" class="btn btn-secondary" id="cancel-account-btn">Cancel</button>
+                            <button type="button" class="btn btn-primary" id="save-account-btn">Update Account</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Appearance Tab -->
+                    <div class="settings-tab-content" data-content="appearance">
+                        <div class="success-message" id="appearance-success-msg">✓ Theme updated successfully!</div>
+                        
+                        <!-- Color Theme Section -->
+                        <div class="settings-form-group">
+                            <label>Color Theme</label>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                                <div class="color-theme-option" data-theme="green" style="cursor: pointer; text-align: center; padding: 1rem; border: 2px solid transparent; border-radius: 8px; background-color: #f0f0f0; transition: all 0.3s ease;">
+                                    <div style="width: 50px; height: 50px; background-color: #008543; border-radius: 50%; margin: 0 auto 0.5rem;"></div>
+                                    <p style="font-size: 0.9rem; margin: 0;">DepEd Green</p>
+                                </div>
+                                <div class="color-theme-option" data-theme="blue" style="cursor: pointer; text-align: center; padding: 1rem; border: 2px solid transparent; border-radius: 8px; background-color: #f0f0f0; transition: all 0.3s ease;">
+                                    <div style="width: 50px; height: 50px; background-color: #0055A5; border-radius: 50%; margin: 0 auto 0.5rem;"></div>
+                                    <p style="font-size: 0.9rem; margin: 0;">Ocean Blue</p>
+                                </div>
+                                <div class="color-theme-option" data-theme="purple" style="cursor: pointer; text-align: center; padding: 1rem; border: 2px solid transparent; border-radius: 8px; background-color: #f0f0f0; transition: all 0.3s ease;">
+                                    <div style="width: 50px; height: 50px; background-color: #9b59b6; border-radius: 50%; margin: 0 auto 0.5rem;"></div>
+                                    <p style="font-size: 0.9rem; margin: 0;">Purple</p>
+                                </div>
+                                <div class="color-theme-option" data-theme="orange" style="cursor: pointer; text-align: center; padding: 1rem; border: 2px solid transparent; border-radius: 8px; background-color: #f0f0f0; transition: all 0.3s ease;">
+                                    <div style="width: 50px; height: 50px; background-color: #e67e22; border-radius: 50%; margin: 0 auto 0.5rem;"></div>
+                                    <p style="font-size: 0.9rem; margin: 0;">Orange</p>
+                                </div>
+                                <div class="color-theme-option" data-theme="red" style="cursor: pointer; text-align: center; padding: 1rem; border: 2px solid transparent; border-radius: 8px; background-color: #f0f0f0; transition: all 0.3s ease;">
+                                    <div style="width: 50px; height: 50px; background-color: #e74c3c; border-radius: 50%; margin: 0 auto 0.5rem;"></div>
+                                    <p style="font-size: 0.9rem; margin: 0;">Red</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Font Selection -->
+                        <div class="settings-form-group">
+                            <label for="font-family">Font Family</label>
+                            <select id="font-family" class="form-control">
+                                <option value="segoe">Segoe UI (Default)</option>
+                                <option value="arial">Arial</option>
+                                <option value="tahoma">Tahoma</option>
+                                <option value="georgia">Georgia</option>
+                                <option value="verdana">Verdana</option>
+                                <option value="times">Times New Roman</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Font Size -->
+                        <div class="settings-form-group">
+                            <label for="font-size">Font Size</label>
+                            <select id="font-size" class="form-control">
+                                <option value="small">Small (14px)</option>
+                                <option value="normal">Normal (16px)</option>
+                                <option value="large">Large (18px)</option>
+                                <option value="xlarge">Extra Large (20px)</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Dark Mode Toggle -->
+                        <div class="settings-form-group">
+                            <label for="dark-mode">
+                                <input type="checkbox" id="dark-mode" style="margin-right: 0.5rem; cursor: pointer;">
+                                <span style="cursor: pointer;">Enable Dark Mode</span>
+                            </label>
+                        </div>
+                        
+                        <!-- Sidebar Position -->
+                        <div class="settings-form-group">
+                            <label for="sidebar-position">Sidebar Position</label>
+                            <select id="sidebar-position" class="form-control">
+                                <option value="left">Left (Default)</option>
+                                <option value="right">Right</option>
+                                <option value="collapsed">Collapsed</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Border Radius -->
+                        <div class="settings-form-group">
+                            <label for="border-radius">Border Radius (Card Style)</label>
+                            <select id="border-radius" class="form-control">
+                                <option value="small">Subtle (4px)</option>
+                                <option value="normal">Normal (8px)</option>
+                                <option value="large">Rounded (12px)</option>
+                                <option value="xlarge">Very Rounded (16px)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="settings-actions">
+                            <button type="button" class="btn btn-secondary" id="reset-theme-btn">Reset to Default</button>
+                            <button type="button" class="btn btn-primary" id="save-theme-btn">Save Theme</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dashboard Section -->
+            <div id="dashboard-section">
+                <div class="dashboard-header">
+                    <h2 id="dashboard-title">Dashboard</h2>
+                    <div class="date-display">
+                        <i class="far fa-calendar-alt"></i>
+                        <span id="current-date">Monday, October 23, 2023</span>
+                    </div>
+                </div>
+
+            <!-- Dashboard Cards -->
+            <div class="dashboard-cards">
+                <div class="card card-1">
+                    <div class="card-icon">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <h3>Pending Tasks</h3>
+                    <div class="count" id="pending-count">12</div>
+                    <p>Tasks to complete</p>
+                </div>
+                <div class="card card-2">
+                    <div class="card-icon">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <h3>Urgent Tasks</h3>
+                    <div class="count" id="urgent-count">3</div>
+                    <p>Require immediate action</p>
+                </div>
+                <div class="card card-3">
+                    <div class="card-icon">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <h3>Due Today</h3>
+                    <div class="count" id="due-today-count">5</div>
+                    <p>Deadlines for today</p>
+                </div>
+                <div class="card card-4">
+                    <div class="card-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3>Progress</h3>
+                    <div class="count" id="progress-percentage">78%</div>
+                    <p>Weekly completion rate</p>
+                </div>
+            </div>
+
+            <!-- Task Categories -->
+            <div class="section-title">
+                <h3>Task Categories</h3>
+                <button class="add-task-btn" id="open-task-modal">
+                    <i class="fas fa-plus"></i> Add New Task
+                </button>
+            </div>
+
+            <div class="task-categories">
+                <!-- Classroom Tasks -->
+                <div class="category-box category-1">
+                    <div class="category-header">
+                        <div class="category-icon">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                        <h4>Classroom Tasks</h4>
+                    </div>
+                    <div class="task-list" id="classroom-tasks">
+                        <!-- Task items will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- Assessment Tasks -->
+                <div class="category-box category-2">
+                    <div class="category-header">
+                        <div class="category-icon">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <h4>Assessment Tasks</h4>
+                    </div>
+                    <div class="task-list" id="assessment-tasks">
+                        <!-- Task items will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- Learner Records & Forms -->
+                <div class="category-box category-3">
+                    <div class="category-header">
+                        <div class="category-icon">
+                            <i class="fas fa-folder-open"></i>
+                        </div>
+                        <h4>Learner Records & Forms</h4>
+                    </div>
+                    <div class="task-list" id="records-tasks">
+                        <!-- Task items will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- DepEd Compliance -->
+                <div class="category-box category-4">
+                    <div class="category-header">
+                        <div class="category-icon">
+                            <i class="fas fa-file-contract"></i>
+                        </div>
+                        <h4>DepEd Compliance</h4>
+                    </div>
+                    <div class="task-list" id="compliance-tasks">
+                        <!-- Task items will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- Meetings & Events -->
+                <div class="category-box category-5">
+                    <div class="category-header">
+                        <div class="category-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h4>Meetings & Events</h4>
+                    </div>
+                    <div class="task-list" id="meetings-tasks">
+                        <!-- Task items will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- Professional Development -->
+                <div class="category-box category-6">
+                    <div class="category-header">
+                        <div class="category-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h4>Professional Development</h4>
+                    </div>
+                    <div class="task-list" id="development-tasks">
+                        <!-- Task items will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Section -->
+            <div class="section-title">
+                <h3>Upcoming Events & Deadlines</h3>
+            </div>
+            
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <h3 id="current-month">October 2023</h3>
+                    <div class="calendar-nav">
+                        <button class="calendar-nav-btn" id="prev-month">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="calendar-nav-btn" id="today-btn">Today</button>
+                        <button class="calendar-nav-btn" id="next-month">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="calendar-grid" id="calendar">
+                    <!-- Calendar will be generated by JavaScript -->
+                </div>
+            </div>
+            </div>
+            
+            <!-- All Tasks Section -->
+            <div id="all-tasks-section" class="page-section" style="display: none;">
+                <div class="section-title">
+                    <h3>All Tasks</h3>
+                    <button class="add-task-btn" id="open-task-modal-tasks">
+                        <i class="fas fa-plus"></i> Add New Task
+                    </button>
+                </div>
+                <div class="task-categories" id="all-tasks-container">
+                    <!-- All tasks will be displayed here -->
+                </div>
+            </div>
+            
+            <!-- Calendar View Section -->
+            <div id="calendar-view-section" class="page-section" style="display: none;">
+                <div class="section-title">
+                    <h3>Calendar & Deadlines</h3>
+                </div>
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <h3 id="current-month-cal">October 2023</h3>
+                        <div class="calendar-nav">
+                            <button class="calendar-nav-btn" id="prev-month-cal">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="calendar-nav-btn" id="today-btn-cal">Today</button>
+                            <button class="calendar-nav-btn" id="next-month-cal">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-view">
+                        <!-- Calendar will be generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Lesson Plans Section -->
+            <div id="lesson-plans-section" class="page-section" style="display: none;">
+                <div class="section-title">
+                    <h3>Lesson Plans</h3>
+                    <button class="add-task-btn" id="open-lesson-plan-modal">
+                        <i class="fas fa-plus"></i> New Lesson Plan
+                    </button>
+                </div>
+                <div class="task-list" id="lesson-plans-tasks">
+                    <!-- Lesson plan tasks will be displayed here -->
+                </div>
+                <div id="lesson-plans-empty" style="background-color: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); text-align: center; color: #6c757d;">
+                    <i class="fas fa-clipboard-list" style="font-size: 3rem; margin-bottom: 1rem; color: #008543;"></i>
+                    <p style="font-size: 1.2rem; margin-bottom: 0.5rem;">No Lesson Plans Yet</p>
+                    <p>Add a new lesson plan to get started</p>
+                </div>
+            </div>
+            
+            <!-- School Forms Section -->
+            <div id="school-forms-section" class="page-section" style="display: none;">
+                <div class="section-title">
+                    <h3>School Forms</h3>
+                    <button class="add-task-btn" id="open-school-forms-modal">
+                        <i class="fas fa-plus"></i> New Form
+                    </button>
+                </div>
+                <div class="task-list" id="school-forms-tasks">
+                    <!-- School form tasks will be displayed here -->
+                </div>
+                <div id="school-forms-empty" style="background-color: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); text-align: center; color: #6c757d;">
+                    <i class="fas fa-file-alt" style="font-size: 3rem; margin-bottom: 1rem; color: #0055A5;"></i>
+                    <p style="font-size: 1.2rem; margin-bottom: 0.5rem;">No School Forms Yet</p>
+                    <p>Add a new school form to get started</p>
+                </div>
+            </div>
+            
+            <!-- Learner Progress Section -->
+            <div id="learner-progress-section" class="page-section" style="display: none;">
+                <div class="section-title">
+                    <h3>Learner Progress</h3>
+                    <button class="add-task-btn" id="open-learner-progress-modal">
+                        <i class="fas fa-plus"></i> New Activity
+                    </button>
+                </div>
+                <div class="task-list" id="learner-progress-tasks">
+                    <!-- Learner progress tasks will be displayed here -->
+                </div>
+                <div id="learner-progress-empty" style="background-color: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); text-align: center; color: #6c757d;">
+                    <i class="fas fa-chart-line" style="font-size: 3rem; margin-bottom: 1rem; color: #f39c12;"></i>
+                    <p style="font-size: 1.2rem; margin-bottom: 0.5rem;">No Learner Progress Activities Yet</p>
+                    <p>Add a new activity to track learner progress</p>
+                </div>
+            </div>
+            
+            <!-- Meetings & Events Section -->
+            <div id="meetings-events-section" class="page-section" style="display: none;">
+                <div class="section-title">
+                    <h3>Meetings & Events</h3>
+                    <button class="add-task-btn" id="open-meetings-events-modal">
+                        <i class="fas fa-plus"></i> Add Event
+                    </button>
+                </div>
+                <div class="task-list" id="meetings-events-tasks">
+                    <!-- Meetings & events tasks will be displayed here -->
+                </div>
+                <div id="meetings-events-empty" style="background-color: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); text-align: center; color: #6c757d;">
+                    <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 1rem; color: #1abc9c;"></i>
+                    <p style="font-size: 1.2rem; margin-bottom: 0.5rem;">No Meetings & Events Yet</p>
+                    <p>Add a new meeting or event to get started</p>
+                </div>
+            </div>
+            
+            <!-- Professional Development Section -->
+            <div id="professional-dev-section" class="page-section" style="display: none;">
+                <div class="section-title">
+                    <h3>Professional Development</h3>
+                    <button class="add-task-btn" id="open-professional-dev-modal">
+                        <i class="fas fa-plus"></i> New Activity
+                    </button>
+                </div>
+                <div class="task-list" id="professional-dev-tasks">
+                    <!-- Professional development tasks will be displayed here -->
+                </div>
+                <div id="professional-dev-empty" style="background-color: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); text-align: center; color: #6c757d;">
+                    <i class="fas fa-graduation-cap" style="font-size: 3rem; margin-bottom: 1rem; color: #9b59b6;"></i>
+                    <p style="font-size: 1.2rem; margin-bottom: 0.5rem;">No Professional Development Activities Yet</p>
+                    <p>Add a new activity to track your professional development</p>
+                </div>
+            </div>
+            
+    </div>
+
+    <!-- Add Task Modal -->
+    <div class="modal" id="task-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Task</h3>
+                <button class="close-modal" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="task-form">
+                    <div class="form-group">
+                        <label for="task-title">Task Title</label>
+                        <input type="text" id="task-title" class="form-control" placeholder="e.g., Prepare DLL for Week 5" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="task-category">Category</label>
+                        <select id="task-category" class="form-control" required>
+                            <option value="">Select Category</option>
+                            <option value="classroom">Classroom Tasks</option>
+                            <option value="assessment">Assessment Tasks</option>
+                            <option value="records">Learner Records & Forms</option>
+                            <option value="compliance">DepEd Compliance</option>
+                            <option value="meetings">Meetings & Events</option>
+                            <option value="development">Professional Development</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="task-priority">Priority</label>
+                            <select id="task-priority" class="form-control" required>
+                                <option value="">Select Priority</option>
+                                <option value="urgent">Urgent / Before end of day</option>
+                                <option value="mandatory">Must/Mandatory</option>
+                                <option value="important">Important</option>
+                                <option value="optional">Optional/Enhancement</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="task-due-date">Due Date</label>
+                            <input type="date" id="task-due-date" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="task-details">Details (Optional)</label>
+                        <textarea id="task-details" class="form-control" rows="3" placeholder="Add additional details about this task..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-task">Cancel</button>
+                <button class="btn btn-primary" id="save-task">Save Task</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Details Modal (from Calendar) -->
+    <div class="modal" id="task-details-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Task Details</h3>
+                <button class="close-modal" id="close-task-details-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="task-details-content">
+                    <div style="margin-bottom: 1.5rem;">
+                        <h4 id="detail-task-title" style="color: var(--deped-blue); margin-bottom: 0.5rem;"></h4>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div>
+                            <p style="font-weight: 600; color: var(--medium-gray); font-size: 0.9rem; margin-bottom: 0.3rem;">Category</p>
+                            <p id="detail-category" style="font-size: 1.1rem; color: var(--dark-gray);"></p>
+                        </div>
+                        <div>
+                            <p style="font-weight: 600; color: var(--medium-gray); font-size: 0.9rem; margin-bottom: 0.3rem;">Priority</p>
+                            <p id="detail-priority" style="font-size: 1.1rem; color: var(--dark-gray);"></p>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div>
+                            <p style="font-weight: 600; color: var(--medium-gray); font-size: 0.9rem; margin-bottom: 0.3rem;">Due Date</p>
+                            <p id="detail-due-date" style="font-size: 1.1rem; color: var(--dark-gray);"></p>
+                        </div>
+                        <div>
+                            <p style="font-weight: 600; color: var(--medium-gray); font-size: 0.9rem; margin-bottom: 0.3rem;">Status</p>
+                            <p id="detail-status" style="font-size: 1.1rem; font-weight: bold; padding: 0.3rem 0.8rem; border-radius: 20px; display: inline-block;"></p>
+                        </div>
+                    </div>
+                    
+                    <div id="detail-details-section" style="margin-bottom: 1.5rem; display: none;">
+                        <p style="font-weight: 600; color: var(--medium-gray); font-size: 0.9rem; margin-bottom: 0.5rem;">Details</p>
+                        <p id="detail-details" style="font-size: 1rem; color: var(--dark-gray); line-height: 1.6; background-color: var(--light-bg); padding: 1rem; border-radius: var(--radius);"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="close-task-details-btn">Close</button>
+                <button class="btn btn-primary" id="mark-complete-btn">Mark as Complete</button>
+                <button class="btn btn-secondary" id="delete-task-btn" style="background-color: var(--priority-urgent);">Delete Task</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default sample data for the task manager
+        const defaultTasks = [
+            { id: 1, title: "Prepare DLL for Week 5", category: "classroom", priority: "urgent", dueDate: "2023-10-23", completed: false },
+            { id: 2, title: "Check Math quizzes", category: "assessment", priority: "important", dueDate: "2023-10-24", completed: false },
+            { id: 3, title: "Update SF1 for October", category: "records", priority: "mandatory", dueDate: "2023-10-25", completed: false },
+            { id: 4, title: "Submit IPCRF MOVs", category: "compliance", priority: "urgent", dueDate: "2023-10-23", completed: false },
+            { id: 5, title: "Attend LAC Session", category: "meetings", priority: "important", dueDate: "2023-10-26", completed: false },
+            { id: 6, title: "Prepare for RPMS Observation", category: "development", priority: "mandatory", dueDate: "2023-10-27", completed: false },
+            { id: 7, title: "Create remedial worksheets", category: "classroom", priority: "optional", dueDate: "2023-10-28", completed: true },
+            { id: 8, title: "Record grades in E-Class Record", category: "records", priority: "important", dueDate: "2023-10-24", completed: false },
+            { id: 9, title: "Prepare PTCA meeting agenda", category: "meetings", priority: "important", dueDate: "2023-10-30", completed: false },
+            { id: 10, title: "Complete RPMS Portfolio", category: "development", priority: "mandatory", dueDate: "2023-11-05", completed: false }
+        ];
+
+        const defaultEvents = [
+            { id: 1, title: "SF1 Submission", date: "2023-10-25", type: "deped" },
+            { id: 2, title: "LAC Session", date: "2023-10-26", type: "school" },
+            { id: 3, title: "PTCA Meeting", date: "2023-10-30", type: "school" },
+            { id: 4, title: "RPMS Observation", date: "2023-10-27", type: "urgent" },
+            { id: 5, title: "Card Giving Day", date: "2023-11-10", type: "school" },
+            { id: 6, title: "Brigada Eskwela", date: "2023-11-15", type: "deped" }
+        ];
+
+        // Load tasks and events from localStorage, or use default data
+        let tasks = loadFromLocalStorage('deped_tasks', defaultTasks);
+        let events = loadFromLocalStorage('deped_events', defaultEvents);
+
+        // Function to load data from localStorage
+        function loadFromLocalStorage(key, defaultValue) {
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : defaultValue;
+            } catch (error) {
+                console.error('Error loading from localStorage:', error);
+                return defaultValue;
+            }
+        }
+
+        // Function to save data to localStorage
+        function saveToLocalStorage(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+            } catch (error) {
+                console.error('Error saving to localStorage:', error);
+            }
+        }
+
+        // DOM Elements
+        const pendingCountEl = document.getElementById('pending-count');
+        const urgentCountEl = document.getElementById('urgent-count');
+        const dueTodayCountEl = document.getElementById('due-today-count');
+        const currentDateEl = document.getElementById('current-date');
+        const taskModal = document.getElementById('task-modal');
+        const taskDetailsModal = document.getElementById('task-details-modal');
+        const openTaskModalBtn = document.getElementById('open-task-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const closeTaskDetailsBtn = document.getElementById('close-task-details-modal');
+        const closeTaskDetailsBtnBottom = document.getElementById('close-task-details-btn');
+        const markCompleteBtn = document.getElementById('mark-complete-btn');
+        const deleteTaskBtn = document.getElementById('delete-task-btn');
+        const cancelTaskBtn = document.getElementById('cancel-task');
+        const saveTaskBtn = document.getElementById('save-task');
+        const taskForm = document.getElementById('task-form');
+        const currentMonthEl = document.getElementById('current-month');
+        const calendarEl = document.getElementById('calendar');
+        const prevMonthBtn = document.getElementById('prev-month');
+        const nextMonthBtn = document.getElementById('next-month');
+        const todayBtn = document.getElementById('today-btn');
+        
+        // Calendar view elements
+        const currentMonthCalEl = document.getElementById('current-month-cal');
+        const calendarViewEl = document.getElementById('calendar-view');
+        const prevMonthCalBtn = document.getElementById('prev-month-cal');
+        const nextMonthCalBtn = document.getElementById('next-month-cal');
+        const todayCalBtn = document.getElementById('today-btn-cal');
+        
+        // Variable to store current task being viewed
+        let currentViewingTask = null;
+        
+        // Variable to store profile picture as base64
+        let profilePictureBase64 = null;
+
+        // Initialize date display
+        const today = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        currentDateEl.textContent = today.toLocaleDateString('en-US', options);
+
+        // Initialize calendar
+        let currentMonth = today.getMonth();
+        let currentYear = today.getFullYear();
+
+        // Function to update task counts
+        function updateTaskCounts() {
+            const pendingTasks = tasks.filter(task => !task.completed);
+            const urgentTasks = tasks.filter(task => task.priority === 'urgent' && !task.completed);
+            
+            const todayStr = today.toISOString().split('T')[0];
+            const dueTodayTasks = tasks.filter(task => task.dueDate === todayStr && !task.completed);
+            
+            pendingCountEl.textContent = pendingTasks.length;
+            urgentCountEl.textContent = urgentTasks.length;
+            dueTodayCountEl.textContent = dueTodayTasks.length;
+            
+            // Calculate and update progress percentage
+            if (tasks.length > 0) {
+                const completedTasks = tasks.filter(task => task.completed);
+                const progressPercentage = Math.round((completedTasks.length / tasks.length) * 100);
+                document.getElementById('progress-percentage').textContent = progressPercentage + '%';
+            } else {
+                document.getElementById('progress-percentage').textContent = '0%';
+            }
+        }
+
+        // Function to render tasks by category
+        function renderTasks() {
+            // Clear all task lists
+            const categoryIds = ['classroom', 'assessment', 'records', 'compliance', 'meetings', 'development'];
+            categoryIds.forEach(category => {
+                document.getElementById(`${category}-tasks`).innerHTML = '';
+            });
+            
+            // Clear all tasks container
+            const allTasksContainer = document.getElementById('all-tasks-container');
+            if (allTasksContainer) {
+                allTasksContainer.innerHTML = '';
+            }
+
+            // Sort tasks: incomplete first, then by due date, then by priority
+            const sortedTasks = [...tasks].sort((a, b) => {
+                if (a.completed !== b.completed) return a.completed ? 1 : -1;
+                
+                const dateA = new Date(a.dueDate);
+                const dateB = new Date(b.dueDate);
+                if (dateA.getTime() !== dateB.getTime()) return dateA.getTime() - dateB.getTime();
+                
+                const priorityOrder = {urgent: 1, mandatory: 2, important: 3, optional: 4};
+                return priorityOrder[a.priority] - priorityOrder[b.priority];
+            });
+
+            // Create category groups for all tasks view
+            const categoryGroups = {};
+            categoryIds.forEach(category => {
+                categoryGroups[category] = [];
+            });
+
+            // Render each task
+            sortedTasks.forEach(task => {
+                const taskElement = createTaskElement(task);
+                const categoryElement = document.getElementById(`${task.category}-tasks`);
+                if (categoryElement) {
+                    categoryElement.appendChild(taskElement);
+                }
+                
+                // Also add to category groups for all-tasks view
+                if (categoryGroups.hasOwnProperty(task.category)) {
+                    categoryGroups[task.category].push(task);
+                }
+            });
+            
+            // Populate All Tasks container with categories
+            if (allTasksContainer) {
+                const categoryNames = {
+                    'classroom': 'Classroom Tasks',
+                    'assessment': 'Assessment Tasks',
+                    'records': 'Learner Records & Forms',
+                    'compliance': 'DepEd Compliance',
+                    'meetings': 'Meetings & Events',
+                    'development': 'Professional Development'
+                };
+                
+                const categoryIcons = {
+                    'classroom': 'fas fa-chalkboard-teacher',
+                    'assessment': 'fas fa-edit',
+                    'records': 'fas fa-folder-open',
+                    'compliance': 'fas fa-file-contract',
+                    'meetings': 'fas fa-users',
+                    'development': 'fas fa-graduation-cap'
+                };
+                
+                const categoryColors = {
+                    'classroom': '#008543',
+                    'assessment': '#0055A5',
+                    'records': '#9b59b6',
+                    'compliance': '#e67e22',
+                    'meetings': '#1abc9c',
+                    'development': '#34495e'
+                };
+                
+                categoryIds.forEach(category => {
+                    if (categoryGroups[category].length > 0) {
+                        const categoryBox = document.createElement('div');
+                        categoryBox.className = 'category-box';
+                        categoryBox.style.marginBottom = '1.5rem';
+                        
+                        const categoryHeader = document.createElement('div');
+                        categoryHeader.className = 'category-header';
+                        categoryHeader.innerHTML = `
+                            <div class="category-icon" style="background-color: ${categoryColors[category]};">
+                                <i class="${categoryIcons[category]}"></i>
+                            </div>
+                            <h4>${categoryNames[category]}</h4>
+                        `;
+                        categoryBox.appendChild(categoryHeader);
+                        
+                        const taskList = document.createElement('div');
+                        taskList.className = 'task-list';
+                        
+                        categoryGroups[category].forEach(task => {
+                            const taskElement = createTaskElement(task);
+                            taskList.appendChild(taskElement);
+                        });
+                        
+                        categoryBox.appendChild(taskList);
+                        allTasksContainer.appendChild(categoryBox);
+                    }
+                });
+            }
+
+            updateTaskCounts();
+            
+            // Update individual section containers with tasks
+            const sectionMap = {
+                'classroom': { container: 'lesson-plans-tasks', empty: 'lesson-plans-empty' },
+                'records': { container: 'school-forms-tasks', empty: 'school-forms-empty' },
+                'assessment': { container: 'learner-progress-tasks', empty: 'learner-progress-empty' },
+                'meetings': { container: 'meetings-events-tasks', empty: 'meetings-events-empty' },
+                'development': { container: 'professional-dev-tasks', empty: 'professional-dev-empty' }
+            };
+            
+            for (const [category, sections] of Object.entries(sectionMap)) {
+                const containerEl = document.getElementById(sections.container);
+                const emptyEl = document.getElementById(sections.empty);
+                
+                if (containerEl) {
+                    containerEl.innerHTML = '';
+                    
+                    const categoryTasks = sortedTasks.filter(task => task.category === category);
+                    
+                    if (categoryTasks.length > 0) {
+                        categoryTasks.forEach(task => {
+                            const taskElement = createTaskElement(task);
+                            containerEl.appendChild(taskElement);
+                        });
+                        if (emptyEl) emptyEl.style.display = 'none';
+                    } else {
+                        if (emptyEl) emptyEl.style.display = 'block';
+                    }
+                }
+            }
+            
+            // Save tasks to localStorage
+            saveToLocalStorage('deped_tasks', tasks);
+            
+            // Regenerate both calendars to reflect task changes
+            generateCalendar(currentMonth, currentYear);
+            generateCalendar(currentMonth, currentYear, calendarViewEl, currentMonthCalEl);
+        }
+
+        // Function to create a task element
+        function createTaskElement(task) {
+            const taskEl = document.createElement('div');
+            taskEl.className = `task-item ${task.priority}`;
+            taskEl.dataset.id = task.id;
+            
+            const priorityLabels = {
+                urgent: 'Urgent',
+                mandatory: 'Mandatory',
+                important: 'Important',
+                optional: 'Optional'
+            };
+            
+            const dueDate = new Date(task.dueDate);
+            const dueDateStr = dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            
+            taskEl.innerHTML = `
+                <div class="task-header">
+                    <div class="task-title">${task.title}</div>
+                    <span class="task-priority priority-${task.priority}">${priorityLabels[task.priority]}</span>
+                </div>
+                <div class="task-meta">
+                    <div class="task-due-date">
+                        <i class="far fa-calendar-alt"></i>
+                        Due: ${dueDateStr}
+                    </div>
+                    <div class="task-actions">
+                        <button class="task-btn complete" title="Mark as complete">
+                            <i class="fas fa-check${task.completed ? '-circle' : ''}"></i>
+                        </button>
+                        <button class="task-btn delete" title="Delete task">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Add event listeners for task actions
+            const completeBtn = taskEl.querySelector('.complete');
+            const deleteBtn = taskEl.querySelector('.delete');
+            
+            completeBtn.addEventListener('click', () => {
+                task.completed = !task.completed;
+                renderTasks();
+            });
+            
+            deleteBtn.addEventListener('click', () => {
+                tasks = tasks.filter(t => t.id !== task.id);
+                renderTasks();
+            });
+            
+            return taskEl;
+        }
+
+        // Function to generate calendar
+        function generateCalendar(month, year, targetElement = null, monthDisplay = null) {
+            // Use default elements if not provided
+            const calendarElement = targetElement || calendarEl;
+            const monthElement = monthDisplay || currentMonthEl;
+            
+            // Update month display
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                                "July", "August", "September", "October", "November", "December"];
+            monthElement.textContent = `${monthNames[month]} ${year}`;
+            
+            // Clear calendar
+            calendarElement.innerHTML = '';
+            
+            // Add day headers
+            const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            dayHeaders.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'calendar-day-header';
+                dayHeader.textContent = day;
+                calendarElement.appendChild(dayHeader);
+            });
+            
+            // Get first day of month and total days
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDay = firstDay.getDay();
+            
+            // Add empty cells for days before the first day of the month
+            for (let i = 0; i < startingDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day';
+                calendarElement.appendChild(emptyDay);
+            }
+            
+            // Add cells for each day of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'calendar-day';
+                
+                // Check if this is today
+                const currentDate = new Date();
+                if (day === currentDate.getDate() && month === currentDate.getMonth() && year === currentDate.getFullYear()) {
+                    dayCell.classList.add('today');
+                }
+                
+                // Add day number
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = day;
+                dayCell.appendChild(dayNumber);
+                
+                // Format date for event matching
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                
+                // Add events for this day
+                const dayEvents = events.filter(event => event.date === dateStr);
+                dayEvents.forEach(event => {
+                    const eventEl = document.createElement('div');
+                    eventEl.className = `calendar-event event-${event.type}`;
+                    eventEl.textContent = event.title;
+                    dayCell.appendChild(eventEl);
+                });
+                
+                // Add tasks due on this day
+                const dayTasks = tasks.filter(task => task.dueDate === dateStr && !task.completed);
+                dayTasks.forEach(task => {
+                    const taskEl = document.createElement('div');
+                    taskEl.className = `calendar-event event-urgent`;
+                    
+                    // Create tooltip content with task details
+                    let tooltipContent = `${task.title}`;
+                    if (task.details) {
+                        tooltipContent += `\n\nDetails: ${task.details}`;
+                    }
+                    tooltipContent += `\n\nCategory: ${task.category}`;
+                    tooltipContent += `\nPriority: ${task.priority}`;
+                    
+                    taskEl.setAttribute('data-tooltip', tooltipContent);
+                    taskEl.setAttribute('data-task-id', task.id);
+                    taskEl.style.cursor = 'pointer';
+                    taskEl.textContent = task.title;
+                    
+                    // Add click event to show task details
+                    taskEl.addEventListener('click', () => {
+                        showTaskDetailsModal(task);
+                    });
+                    
+                    dayCell.appendChild(taskEl);
+                });
+                
+                // Show task count indicator if there are many tasks
+                if (dayTasks.length > 2) {
+                    const taskCountEl = document.createElement('div');
+                    taskCountEl.className = 'calendar-event event-urgent';
+                    taskCountEl.style.fontSize = '0.65rem';
+                    taskCountEl.style.fontWeight = 'bold';
+                    taskCountEl.textContent = `+${dayTasks.length - 2} more`;
+                    dayCell.appendChild(taskCountEl);
+                }
+                
+                calendarElement.appendChild(dayCell);
+            }
+            
+            // Save events to localStorage
+            saveToLocalStorage('deped_events', events);
+        }
+
+        // Function to open task modal
+        function openTaskModal() {
+            taskModal.style.display = 'flex';
+            document.getElementById('task-due-date').valueAsDate = new Date();
+        }
+
+        // Function to close task modal
+        function closeTaskModal() {
+            taskModal.style.display = 'none';
+            taskForm.reset();
+        }
+
+        // Function to show task details modal
+        function showTaskDetailsModal(task) {
+            currentViewingTask = task;
+            
+            // Populate task details
+            document.getElementById('detail-task-title').textContent = task.title;
+            document.getElementById('detail-category').textContent = task.category.charAt(0).toUpperCase() + task.category.slice(1).replace(/([A-Z])/g, ' $1');
+            document.getElementById('detail-priority').textContent = task.priority.charAt(0).toUpperCase() + task.priority.slice(1);
+            
+            // Format due date
+            const dueDate = new Date(task.dueDate);
+            const dueDateStr = dueDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('detail-due-date').textContent = dueDateStr;
+            
+            // Set status badge
+            const statusEl = document.getElementById('detail-status');
+            if (task.completed) {
+                statusEl.textContent = '✓ Completed';
+                statusEl.style.backgroundColor = 'rgba(46, 204, 113, 0.3)';
+                statusEl.style.color = '#27ae60';
+                markCompleteBtn.textContent = 'Mark as Incomplete';
+            } else {
+                statusEl.textContent = 'Pending';
+                statusEl.style.backgroundColor = 'rgba(231, 76, 60, 0.3)';
+                statusEl.style.color = '#e74c3c';
+                markCompleteBtn.textContent = 'Mark as Complete';
+            }
+            
+            // Show/hide details section
+            const detailsSection = document.getElementById('detail-details-section');
+            if (task.details && task.details.trim()) {
+                document.getElementById('detail-details').textContent = task.details;
+                detailsSection.style.display = 'block';
+            } else {
+                detailsSection.style.display = 'none';
+            }
+            
+            // Show modal
+            taskDetailsModal.style.display = 'flex';
+        }
+
+        // Function to close task details modal
+        function closeTaskDetailsModal() {
+            taskDetailsModal.style.display = 'none';
+            currentViewingTask = null;
+        }
+
+        // Function to save new task
+        function saveTask() {
+            const title = document.getElementById('task-title').value;
+            const category = document.getElementById('task-category').value;
+            const priority = document.getElementById('task-priority').value;
+            const dueDate = document.getElementById('task-due-date').value;
+            const details = document.getElementById('task-details').value;
+            
+            if (!title || !category || !priority || !dueDate) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            // Create new task
+            const newTask = {
+                id: tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1,
+                title,
+                category,
+                priority,
+                dueDate,
+                details,
+                completed: false
+            };
+            
+            tasks.push(newTask);
+            saveToLocalStorage('deped_tasks', tasks);
+            renderTasks();
+            generateCalendar(currentMonth, currentYear);
+            closeTaskModal();
+        }
+
+        // Function to navigate calendar months
+        function changeMonth(direction) {
+            currentMonth += direction;
+            
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            } else if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            
+            generateCalendar(currentMonth, currentYear);
+        }
+
+        // Function to go to today in calendar
+        function goToToday() {
+            currentMonth = today.getMonth();
+            currentYear = today.getFullYear();
+            generateCalendar(currentMonth, currentYear);
+        }
+
+        // Initialize the app
+        function initApp() {
+            // Check if user is logged in
+            const currentUserStr = localStorage.getItem('current_user');
+            if (!currentUserStr) {
+                // No user logged in, redirect to login page
+                alert('Please login to access this page.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Parse current user information
+            const currentUser = JSON.parse(currentUserStr);
+            
+            // Display user information in header
+            document.getElementById('user-fullname').textContent = currentUser.fullName;
+            document.getElementById('user-role').textContent = currentUser.role === 'student' 
+                ? `Student - Grade ${currentUser.gradeLevel}` 
+                : currentUser.role === 'teacher' 
+                ? 'Teacher' 
+                : currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+            
+            // Update avatar with profile picture or initials
+            const initials = currentUser.fullName
+                .split(' ')
+                .map(n => n.charAt(0).toUpperCase())
+                .join('')
+                .substring(0, 2);
+            const avatarEl = document.getElementById('user-avatar');
+            
+            if (currentUser.profilePicture) {
+                // Display profile picture
+                avatarEl.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = currentUser.profilePicture;
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.borderRadius = '50%';
+                img.style.objectFit = 'cover';
+                avatarEl.appendChild(img);
+            } else {
+                // Display initials as fallback
+                avatarEl.textContent = initials;
+            }
+            
+            // Update dashboard title based on role
+            const dashboardTitle = document.getElementById('dashboard-title');
+            if (currentUser.role === 'student') {
+                dashboardTitle.textContent = `Student Dashboard - ${currentUser.fullName}`;
+            } else if (currentUser.role === 'teacher') {
+                dashboardTitle.textContent = `Teacher Dashboard - ${currentUser.fullName}`;
+            }
+            
+            // Add logout functionality
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                if (confirm('Are you sure you want to logout?')) {
+                    localStorage.removeItem('current_user');
+                    window.location.href = 'index.html';
+                }
+            });
+            
+            renderTasks();
+            generateCalendar(currentMonth, currentYear);
+            
+            // Event listeners
+            openTaskModalBtn.addEventListener('click', openTaskModal);
+            closeModalBtn.addEventListener('click', closeTaskModal);
+            cancelTaskBtn.addEventListener('click', closeTaskModal);
+            saveTaskBtn.addEventListener('click', saveTask);
+            prevMonthBtn.addEventListener('click', () => changeMonth(-1));
+            nextMonthBtn.addEventListener('click', () => changeMonth(1));
+            todayBtn.addEventListener('click', goToToday);
+            
+            // Add task modal opener for All Tasks section
+            const openTaskModalTasksBtn = document.getElementById('open-task-modal-tasks');
+            if (openTaskModalTasksBtn) {
+                openTaskModalTasksBtn.addEventListener('click', openTaskModal);
+            }
+            
+            // Add task modal openers for individual sections
+            const sectionModalBtns = [
+                'open-lesson-plan-modal',
+                'open-school-forms-modal',
+                'open-learner-progress-modal',
+                'open-meetings-events-modal',
+                'open-professional-dev-modal'
+            ];
+            
+            sectionModalBtns.forEach(btnId => {
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    btn.addEventListener('click', openTaskModal);
+                }
+            });
+            
+            // Task details modal listeners
+            closeTaskDetailsBtn.addEventListener('click', closeTaskDetailsModal);
+            closeTaskDetailsBtnBottom.addEventListener('click', closeTaskDetailsModal);
+            
+            markCompleteBtn.addEventListener('click', () => {
+                if (currentViewingTask) {
+                    currentViewingTask.completed = !currentViewingTask.completed;
+                    saveToLocalStorage('deped_tasks', tasks);
+                    closeTaskDetailsModal();
+                    renderTasks();
+                    generateCalendar(currentMonth, currentYear);
+                }
+            });
+            
+            deleteTaskBtn.addEventListener('click', () => {
+                if (currentViewingTask && confirm('Are you sure you want to delete this task?')) {
+                    tasks = tasks.filter(t => t.id !== currentViewingTask.id);
+                    saveToLocalStorage('deped_tasks', tasks);
+                    closeTaskDetailsModal();
+                    renderTasks();
+                    generateCalendar(currentMonth, currentYear);
+                }
+            });
+            
+            // Close modal when clicking outside of it
+            window.addEventListener('click', (e) => {
+                if (e.target === taskModal) {
+                    closeTaskModal();
+                }
+                if (e.target === taskDetailsModal) {
+                    closeTaskDetailsModal();
+                }
+            });
+            
+            // Simulate AI task suggestions
+            setTimeout(() => {
+                const aiSuggestions = [
+                    "AI Suggestion: Prepare lesson materials for next week",
+                    "AI Suggestion: Check upcoming deadlines for school forms",
+                    "AI Suggestion: Schedule parent-teacher conferences for struggling learners"
+                ];
+                
+                // Show first suggestion as a notification
+                console.log("AI Assistant: " + aiSuggestions[0]);
+                
+                // In a real app, this would be a proper notification system
+                // For now, we'll log to console and update a task count
+                const pendingTasks = tasks.filter(task => !task.completed);
+                if (pendingTasks.length > 15) {
+                    console.log("AI Alert: You have many pending tasks. Consider delegating or requesting support.");
+                }
+            }, 3000);
+        }
+
+        // Settings Management
+        function setupSettingsListeners() {
+            const settingsMenuItem = document.getElementById('settings-menu-item');
+            const dashboardSection = document.getElementById('dashboard-section');
+            const settingsSection = document.getElementById('settings-section');
+            const settingsTabs = document.querySelectorAll('.settings-tab');
+            const profileForm = document.getElementById('profile-form');
+            const uploadPictureBtn = document.getElementById('upload-picture-btn');
+            const profilePictureInput = document.getElementById('profile-picture-input');
+            const resetProfileBtn = document.getElementById('reset-profile-btn');
+            const saveAccountBtn = document.getElementById('save-account-btn');
+            const cancelAccountBtn = document.getElementById('cancel-account-btn');
+            
+            
+            // Handle sidebar menu clicks
+            const allMenuItems = document.querySelectorAll('.menu-item');
+            const pageMap = {
+                'dashboard-menu-item': 'dashboard-section',
+                'all-tasks-menu-item': 'all-tasks-section',
+                'calendar-menu-item': 'calendar-view-section',
+                'lesson-plans-menu-item': 'lesson-plans-section',
+                'school-forms-menu-item': 'school-forms-section',
+                'learner-progress-menu-item': 'learner-progress-section',
+                'meetings-events-menu-item': 'meetings-events-section',
+                'professional-dev-menu-item': 'professional-dev-section',
+                'settings-menu-item': 'settings-section'
+            };
+            
+            allMenuItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    allMenuItems.forEach(m => m.classList.remove('active'));
+                    item.classList.add('active');
+                    
+                    // Hide all sections
+                    document.getElementById('dashboard-section').style.display = 'none';
+                    settingsSection.classList.remove('active');
+                    document.querySelectorAll('.page-section').forEach(section => {
+                        section.style.display = 'none';
+                    });
+                    
+                    // Show selected section
+                    const sectionId = pageMap[item.id];
+                    if (sectionId === 'dashboard-section') {
+                        document.getElementById(sectionId).style.display = 'block';
+                        renderTasks();
+                    } else if (sectionId === 'settings-section') {
+                        settingsSection.classList.add('active');
+                        loadProfileData();
+                    } else if (sectionId === 'calendar-view-section') {
+                        document.getElementById(sectionId).style.display = 'block';
+                        // Generate calendar for the calendar view
+                        generateCalendar(currentMonth, currentYear, calendarViewEl, currentMonthCalEl);
+                    } else if (sectionId === 'all-tasks-section') {
+                        document.getElementById(sectionId).style.display = 'block';
+                        renderTasks();
+                    } else {
+                        document.getElementById(sectionId).style.display = 'block';
+                        // Refresh tasks for individual section tabs (Lesson Plans, School Forms, etc.)
+                        if (['lesson-plans-section', 'school-forms-section', 'learner-progress-section', 
+                             'meetings-events-section', 'professional-dev-section'].includes(sectionId)) {
+                            renderTasks();
+                        }
+                    }
+                });
+            });
+            
+            // Calendar view navigation
+            prevMonthCalBtn.addEventListener('click', () => {
+                currentMonth--;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                }
+                generateCalendar(currentMonth, currentYear, calendarViewEl, currentMonthCalEl);
+            });
+            
+            nextMonthCalBtn.addEventListener('click', () => {
+                currentMonth++;
+                if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                }
+                generateCalendar(currentMonth, currentYear, calendarViewEl, currentMonthCalEl);
+            });
+            
+            todayCalBtn.addEventListener('click', () => {
+                currentMonth = today.getMonth();
+                currentYear = today.getFullYear();
+                generateCalendar(currentMonth, currentYear, calendarViewEl, currentMonthCalEl);
+            });
+            
+            // Settings tabs
+            settingsTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.dataset.tab;
+                    
+                    // Remove active from all tabs and contents
+                    settingsTabs.forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.settings-tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Add active to clicked tab and corresponding content
+                    tab.classList.add('active');
+                    document.querySelector(`[data-content="${tabName}"]`).classList.add('active');
+                });
+            });
+            
+            // Profile picture upload
+            uploadPictureBtn.addEventListener('click', () => {
+                profilePictureInput.click();
+            });
+            
+            profilePictureInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    // Check file size (50MB)
+                    if (file.size > 50 * 1024 * 1024) {
+                        alert('File size must be less than 50MB');
+                        return;
+                    }
+                    
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        profilePictureBase64 = event.target.result;
+                        const profileDisplay = document.getElementById('profile-picture-display');
+                        profileDisplay.innerHTML = '';
+                        const img = document.createElement('img');
+                        img.src = profilePictureBase64;
+                        img.style.width = '100%';
+                        img.style.height = '100%';
+                        img.style.borderRadius = '50%';
+                        img.style.objectFit = 'cover';
+                        profileDisplay.appendChild(img);
+                        profileDisplay.classList.add('has-image');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Load profile data
+            function loadProfileData() {
+                const currentUserStr = localStorage.getItem('current_user');
+                if (currentUserStr) {
+                    const currentUser = JSON.parse(currentUserStr);
+                    
+                    // Parse full name
+                    const nameParts = currentUser.fullName.split(' ');
+                    const firstName = nameParts[0];
+                    const lastName = nameParts.slice(1).join(' ');
+                    
+                    document.getElementById('first-name').value = firstName || '';
+                    document.getElementById('last-name').value = lastName || '';
+                    document.getElementById('email').value = currentUser.email || '';
+                    document.getElementById('role').value = currentUser.role || 'teacher';
+                    document.getElementById('department').value = currentUser.gradeLevel || '';
+                    document.getElementById('contact-number').value = currentUser.contactNumber || '';
+                    document.getElementById('bio').value = currentUser.bio || '';
+                    document.getElementById('username').value = currentUser.username || '';
+                    
+                    // Load profile picture if exists
+                    if (currentUser.profilePicture) {
+                        profilePictureBase64 = currentUser.profilePicture;
+                        const profileDisplay = document.getElementById('profile-picture-display');
+                        profileDisplay.innerHTML = '';
+                        const img = document.createElement('img');
+                        img.src = profilePictureBase64;
+                        img.style.width = '100%';
+                        img.style.height = '100%';
+                        img.style.borderRadius = '50%';
+                        img.style.objectFit = 'cover';
+                        profileDisplay.appendChild(img);
+                        profileDisplay.classList.add('has-image');
+                    }
+                }
+            }
+            
+            // Reset profile form
+            resetProfileBtn.addEventListener('click', () => {
+                loadProfileData();
+            });
+            
+            // Save profile form
+            profileForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const currentUserStr = localStorage.getItem('current_user');
+                const currentUser = JSON.parse(currentUserStr);
+                
+                const firstName = document.getElementById('first-name').value.trim();
+                const lastName = document.getElementById('last-name').value.trim();
+                
+                if (!firstName || !lastName) {
+                    alert('First name and last name are required');
+                    return;
+                }
+                
+                // Update user data
+                currentUser.fullName = `${firstName} ${lastName}`;
+                currentUser.email = document.getElementById('email').value;
+                currentUser.role = document.getElementById('role').value;
+                currentUser.gradeLevel = document.getElementById('department').value;
+                currentUser.contactNumber = document.getElementById('contact-number').value;
+                currentUser.bio = document.getElementById('bio').value;
+                
+                if (profilePictureBase64) {
+                    currentUser.profilePicture = profilePictureBase64;
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('current_user', JSON.stringify(currentUser));
+                
+                // Update header
+                document.getElementById('user-fullname').textContent = currentUser.fullName;
+                const initials = currentUser.fullName
+                    .split(' ')
+                    .map(n => n.charAt(0).toUpperCase())
+                    .join('')
+                    .substring(0, 2);
+                const avatarEl = document.getElementById('user-avatar');
+                if (profilePictureBase64) {
+                    avatarEl.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = profilePictureBase64;
+                    img.style.width = '100%';
+                    img.style.height = '100%';
+                    img.style.borderRadius = '50%';
+                    img.style.objectFit = 'cover';
+                    avatarEl.appendChild(img);
+                } else {
+                    avatarEl.textContent = initials;
+                }
+                
+                // Show success message
+                const successMsg = document.getElementById('profile-success-msg');
+                successMsg.classList.add('show');
+                setTimeout(() => {
+                    successMsg.classList.remove('show');
+                }, 3000);
+            });
+            
+            // Account settings
+            saveAccountBtn.addEventListener('click', () => {
+                const username = document.getElementById('username').value.trim();
+                const currentPassword = document.getElementById('current-password').value;
+                const newPassword = document.getElementById('new-password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+                
+                if (!username || !currentPassword) {
+                    alert('Username and current password are required');
+                    return;
+                }
+                
+                if (newPassword && newPassword !== confirmPassword) {
+                    alert('New passwords do not match');
+                    return;
+                }
+                
+                const currentUserStr = localStorage.getItem('current_user');
+                const currentUser = JSON.parse(currentUserStr);
+                
+                // Update the username and password
+                currentUser.username = username;
+                if (newPassword) {
+                    currentUser.password = newPassword;
+                }
+                
+                localStorage.setItem('current_user', JSON.stringify(currentUser));
+                
+                const successMsg = document.getElementById('account-success-msg');
+                successMsg.classList.add('show');
+                setTimeout(() => {
+                    successMsg.classList.remove('show');
+                }, 3000);
+                
+                // Clear password fields
+                document.getElementById('current-password').value = '';
+                document.getElementById('new-password').value = '';
+                document.getElementById('confirm-password').value = '';
+            });
+            
+            cancelAccountBtn.addEventListener('click', () => {
+                document.getElementById('current-password').value = '';
+                document.getElementById('new-password').value = '';
+                document.getElementById('confirm-password').value = '';
+            });
+            
+            // Theme Appearance Settings
+            const colorThemeOptions = document.querySelectorAll('.color-theme-option');
+            const fontFamilySelect = document.getElementById('font-family');
+            const fontSizeSelect = document.getElementById('font-size');
+            const darkModeCheckbox = document.getElementById('dark-mode');
+            const sidebarPositionSelect = document.getElementById('sidebar-position');
+            const borderRadiusSelect = document.getElementById('border-radius');
+            const saveThemeBtn = document.getElementById('save-theme-btn');
+            const resetThemeBtn = document.getElementById('reset-theme-btn');
+            const appearanceSuccessMsg = document.getElementById('appearance-success-msg');
+            
+            // Load saved theme settings
+            function loadThemeSettings() {
+                const savedTheme = localStorage.getItem('app_theme') ? JSON.parse(localStorage.getItem('app_theme')) : {};
+                
+                // Load color theme
+                const currentColorTheme = savedTheme.colorTheme || 'green';
+                colorThemeOptions.forEach(option => {
+                    option.classList.remove('selected');
+                    if (option.dataset.theme === currentColorTheme) {
+                        option.classList.add('selected');
+                        option.style.borderColor = '#008543';
+                        option.style.borderWidth = '3px';
+                    }
+                });
+                
+                // Load font family
+                fontFamilySelect.value = savedTheme.fontFamily || 'segoe';
+                
+                // Load font size
+                fontSizeSelect.value = savedTheme.fontSize || 'normal';
+                
+                // Load dark mode
+                darkModeCheckbox.checked = savedTheme.darkMode || false;
+                
+                // Load sidebar position
+                sidebarPositionSelect.value = savedTheme.sidebarPosition || 'left';
+                
+                // Load border radius
+                borderRadiusSelect.value = savedTheme.borderRadius || 'normal';
+                
+                // Apply theme
+                applyTheme(savedTheme);
+            }
+            
+            // Apply theme changes
+            function applyTheme(themeSettings) {
+                const root = document.documentElement;
+                
+                // Color themes
+                const colorThemes = {
+                    'green': { primary: '#008543', secondary: '#0055A5' },
+                    'blue': { primary: '#0055A5', secondary: '#008543' },
+                    'purple': { primary: '#9b59b6', secondary: '#8e44ad' },
+                    'orange': { primary: '#e67e22', secondary: '#d35400' },
+                    'red': { primary: '#e74c3c', secondary: '#c0392b' }
+                };
+                
+                const colors = colorThemes[themeSettings.colorTheme] || colorThemes.green;
+                root.style.setProperty('--deped-green', colors.primary);
+                root.style.setProperty('--deped-blue', colors.secondary);
+                
+                // Font families
+                const fontFamilies = {
+                    'segoe': "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+                    'arial': "'Arial', sans-serif",
+                    'tahoma': "'Tahoma', sans-serif",
+                    'georgia': "'Georgia', serif",
+                    'verdana': "'Verdana', sans-serif",
+                    'times': "'Times New Roman', serif"
+                };
+                
+                document.body.style.fontFamily = fontFamilies[themeSettings.fontFamily] || fontFamilies.segoe;
+                
+                // Font sizes
+                const fontSizes = {
+                    'small': '14px',
+                    'normal': '16px',
+                    'large': '18px',
+                    'xlarge': '20px'
+                };
+                
+                document.body.style.fontSize = fontSizes[themeSettings.fontSize] || fontSizes.normal;
+                
+                // Dark mode
+                if (themeSettings.darkMode) {
+                    document.body.style.backgroundColor = '#1a1a1a';
+                    document.body.style.color = '#e0e0e0';
+                    document.documentElement.style.setProperty('--light-bg', '#2a2a2a');
+                    document.documentElement.style.setProperty('--dark-gray', '#ffffff');
+                } else {
+                    document.body.style.backgroundColor = '#f5f7fa';
+                    document.body.style.color = '#333';
+                    document.documentElement.style.setProperty('--light-bg', '#f8f9fa');
+                    document.documentElement.style.setProperty('--dark-gray', '#343a40');
+                }
+                
+                // Border radius
+                const borderRadii = {
+                    'small': '4px',
+                    'normal': '8px',
+                    'large': '12px',
+                    'xlarge': '16px'
+                };
+                
+                document.documentElement.style.setProperty('--radius', borderRadii[themeSettings.borderRadius] || borderRadii.normal);
+                
+                // Sidebar position
+                const container = document.querySelector('.container');
+                if (container) {
+                    if (themeSettings.sidebarPosition === 'right') {
+                        container.style.gridTemplateColumns = '1fr 280px';
+                    } else if (themeSettings.sidebarPosition === 'collapsed') {
+                        const sidebar = document.querySelector('.sidebar');
+                        if (sidebar) sidebar.style.maxWidth = '80px';
+                    } else {
+                        container.style.gridTemplateColumns = '280px 1fr';
+                    }
+                }
+            }
+            
+            // Color theme click handlers
+            colorThemeOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    colorThemeOptions.forEach(o => {
+                        o.style.borderColor = 'transparent';
+                        o.classList.remove('selected');
+                    });
+                    option.style.borderColor = '#008543';
+                    option.style.borderWidth = '3px';
+                    option.classList.add('selected');
+                });
+            });
+            
+            // Save theme button
+            saveThemeBtn.addEventListener('click', () => {
+                const selectedColorTheme = document.querySelector('.color-theme-option.selected');
+                const themeSettings = {
+                    colorTheme: selectedColorTheme ? selectedColorTheme.dataset.theme : 'green',
+                    fontFamily: fontFamilySelect.value,
+                    fontSize: fontSizeSelect.value,
+                    darkMode: darkModeCheckbox.checked,
+                    sidebarPosition: sidebarPositionSelect.value,
+                    borderRadius: borderRadiusSelect.value
+                };
+                
+                localStorage.setItem('app_theme', JSON.stringify(themeSettings));
+                applyTheme(themeSettings);
+                
+                // Show success message
+                appearanceSuccessMsg.classList.add('show');
+                setTimeout(() => {
+                    appearanceSuccessMsg.classList.remove('show');
+                }, 3000);
+            });
+            
+            // Reset theme button
+            resetThemeBtn.addEventListener('click', () => {
+                localStorage.removeItem('app_theme');
+                loadThemeSettings();
+                
+                appearanceSuccessMsg.textContent = '✓ Theme reset to default!';
+                appearanceSuccessMsg.classList.add('show');
+                setTimeout(() => {
+                    appearanceSuccessMsg.classList.remove('show');
+                    appearanceSuccessMsg.textContent = '✓ Theme updated successfully!';
+                }, 3000);
+            });
+            
+            // Load initial theme
+            loadThemeSettings();
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            setupSettingsListeners();
+        });
+    </script>
+</body>
+</html>
