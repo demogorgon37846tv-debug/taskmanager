@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Balintawak Elementary School - TASK MANAGER - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="%23e6f2ff" width="100" height="100"/><path fill="%23cce5ff" d="M0 0L50 50L100 0Z" /></svg>');
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #1a5f7a;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .school-logo {
+            width: 60px;
+            height: 60px;
+            background-color: #ffcc00;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: #1a5f7a;
+            font-size: 28px;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .form {
+            display: block;
+        }
+
+        .form-title {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 22px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #1a5f7a;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        select {
+            padding-left: 15px;
+            appearance: none;
+            background-color: white;
+        }
+
+        input:focus, select:focus {
+            border-color: #1a5f7a;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(26, 95, 122, 0.2);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #777;
+            cursor: pointer;
+        }
+
+        .form-button {
+            width: 100%;
+            padding: 15px;
+            background-color: #1a5f7a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        .form-button:hover {
+            background-color: #0d4b63;
+        }
+
+        .toggle-form {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .toggle-form a {
+            color: #1a5f7a;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .toggle-form a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .role-selector {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+
+        .role-option {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            background-color: #f9f9f9;
+            transition: background-color 0.3s;
+        }
+
+        .role-option.active {
+            background-color: #1a5f7a;
+            color: white;
+        }
+
+        .role-option:not(.active):hover {
+            background-color: #e6f2ff;
+        }
+
+        .role-icon {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+            background-color: #f9f9f9;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .forgot-password a {
+            color: #1a5f7a;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="school-logo">
+                <i class="fas fa-school"></i>
+            </div>
+            <h1>Balintawak Elementary School</h1>
+            <p>Student & Faculty Portal</p>
+        </div>
+
+        <div class="form-container">
+            <!-- Role Selector -->
+            <div class="role-selector">
+                <div class="role-option active" data-role="student">
+                    <i class="fas fa-user-graduate role-icon"></i>
+                    Student
+                </div>
+                <div class="role-option" data-role="teacher">
+                    <i class="fas fa-chalkboard-teacher role-icon"></i>
+                    Teacher
+                </div>
+                <div class="role-option" data-role="parent">
+                    <i class="fas fa-users role-icon"></i>
+                    Parent
+                </div>
+            </div>
+
+            <!-- Login Form -->
+            <div id="login-form" class="form-section active">
+                <h2 class="form-title">Login</h2>
+                
+                <div class="message" id="login-message"></div>
+                
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label for="login-username">Username</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="login-username" placeholder="Enter your username" required>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="login-password">Password</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="login-password" placeholder="Enter your password" required>
+                            <button type="button" class="password-toggle" id="login-password-toggle">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="forgot-password">
+                            <a href="#" id="forgot-password-link">Forgot password?</a>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="form-button">Login</button>
+                </form>
+                
+                <div class="toggle-form">
+                    Don't have an account? <a id="show-register">Register here</a>
+                </div>
+            </div>
+
+            <!-- Registration Form -->
+            <div id="register-form" class="form-section">
+                <h2 class="form-title">Register</h2>
+                
+                <div class="message" id="register-message"></div>
+                
+                <form id="registerForm">
+                    <div class="input-group">
+                        <label for="register-username">Username</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="register-username" placeholder="Choose a username" required>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="register-password">Password</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="register-password" placeholder="Choose a password" required>
+                            <button type="button" class="password-toggle" id="register-password-toggle">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="confirm-password">Confirm Password</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="confirm-password" placeholder="Confirm your password" required>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="full-name">Full Name</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user-tag"></i>
+                            <input type="text" id="full-name" placeholder="Enter your full name" required>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="email">Email Address</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="email" placeholder="Enter your email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group" id="student-id-group">
+                        <label for="student-id">Student ID</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-id-card"></i>
+                            <input type="text" id="student-id" placeholder="Enter student ID">
+                        </div>
+                    </div>
+                    
+                    <div class="input-group" id="grade-level-group">
+                        <label for="grade-level">Grade Level</label>
+                        <select id="grade-level">
+                            <option value="">Select grade level</option>
+                            <option value="1">Grade 1</option>
+                            <option value="2">Grade 2</option>
+                            <option value="3">Grade 3</option>
+                            <option value="4">Grade 4</option>
+                            <option value="5">Grade 5</option>
+                            <option value="6">Grade 6</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="form-button">Create Account</button>
+                </form>
+                
+                <div class="toggle-form">
+                    Already have an account? <a id="show-login">Login here</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Balintawak Elementary School &copy; 2026</p>
+            <p>For assistance, contact the school administration</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const showRegisterLink = document.getElementById('show-register');
+            const showLoginLink = document.getElementById('show-login');
+            const loginSection = document.getElementById('login-form');
+            const registerSection = document.getElementById('register-form');
+            const roleOptions = document.querySelectorAll('.role-option');
+            const loginPasswordToggle = document.getElementById('login-password-toggle');
+            const registerPasswordToggle = document.getElementById('register-password-toggle');
+            const loginPasswordInput = document.getElementById('login-password');
+            const registerPasswordInput = document.getElementById('register-password');
+            const studentIdGroup = document.getElementById('student-id-group');
+            const gradeLevelGroup = document.getElementById('grade-level-group');
+            const loginMessage = document.getElementById('login-message');
+            const registerMessage = document.getElementById('register-message');
+            const forgotPasswordLink = document.getElementById('forgot-password-link');
+            
+            // Current selected role (default: student)
+            let currentRole = 'student';
+            
+            // Toggle between login and registration forms
+            showRegisterLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                loginSection.classList.remove('active');
+                registerSection.classList.add('active');
+                updateRegistrationFormForRole();
+            });
+            
+            showLoginLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                registerSection.classList.remove('active');
+                loginSection.classList.add('active');
+            });
+            
+            // Handle role selection
+            roleOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove active class from all options
+                    roleOptions.forEach(opt => opt.classList.remove('active'));
+                    
+                    // Add active class to clicked option
+                    this.classList.add('active');
+                    
+                    // Update current role
+                    currentRole = this.getAttribute('data-role');
+                    
+                    // Update form based on role
+                    updateRegistrationFormForRole();
+                });
+            });
+            
+            // Function to update registration form based on selected role
+            function updateRegistrationFormForRole() {
+                if (currentRole === 'student') {
+                    studentIdGroup.style.display = 'block';
+                    gradeLevelGroup.style.display = 'block';
+                } else if (currentRole === 'teacher') {
+                    studentIdGroup.style.display = 'none';
+                    gradeLevelGroup.style.display = 'none';
+                } else if (currentRole === 'parent') {
+                    studentIdGroup.style.display = 'none';
+                    gradeLevelGroup.style.display = 'none';
+                }
+            }
+            
+            // Toggle password visibility for login
+            loginPasswordToggle.addEventListener('click', function() {
+                const type = loginPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                loginPasswordInput.setAttribute('type', type);
+                this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+            });
+            
+            // Toggle password visibility for registration
+            registerPasswordToggle.addEventListener('click', function() {
+                const type = registerPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                registerPasswordInput.setAttribute('type', type);
+                this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+            });
+            
+            // Forgot password link
+            forgotPasswordLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                showMessage(loginMessage, 'Please contact the school administration to reset your password.', 'error');
+            });
+            
+            // Show message function
+            function showMessage(element, text, type) {
+                element.textContent = text;
+                element.className = `message ${type}`;
+                element.style.display = 'block';
+                
+                // Auto-hide success messages after 5 seconds
+                if (type === 'success') {
+                    setTimeout(() => {
+                        element.style.display = 'none';
+                    }, 5000);
+                }
+            }
+            
+            // Handle login form submission
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('login-username').value.trim();
+                const password = document.getElementById('login-password').value;
+                
+                // Simple validation
+                if (!username || !password) {
+                    showMessage(loginMessage, 'Please fill in all fields.', 'error');
+                    return;
+                }
+                
+                // Check if user exists in localStorage
+                const users = JSON.parse(localStorage.getItem('balintawak_users')) || [];
+                const user = users.find(u => u.username === username && u.password === password);
+                
+                if (user) {
+                    showMessage(loginMessage, `Login successful! Welcome ${user.fullName} (${user.role}).`, 'success');
+                    
+                    // Redirect to homepage after successful login
+                    setTimeout(() => {
+                        loginForm.reset();
+                        loginMessage.style.display = 'none';
+                        
+                        // Save current logged-in user session to localStorage
+                        localStorage.setItem('current_user', JSON.stringify(user));
+                        
+                        // Redirect to homepage.html
+                        window.location.href = 'homepage.html';
+                    }, 1500);
+                } else {
+                    showMessage(loginMessage, 'Invalid username or password. Please try again.', 'error');
+                }
+            });
+            
+            // Handle registration form submission
+            registerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form values
+                const username = document.getElementById('register-username').value.trim();
+                const password = document.getElementById('register-password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+                const fullName = document.getElementById('full-name').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const studentId = document.getElementById('student-id').value.trim();
+                const gradeLevel = document.getElementById('grade-level').value;
+                
+                // Validation
+                if (!username || !password || !confirmPassword || !fullName || !email) {
+                    showMessage(registerMessage, 'Please fill in all required fields.', 'error');
+                    return;
+                }
+                
+                if (password !== confirmPassword) {
+                    showMessage(registerMessage, 'Passwords do not match.', 'error');
+                    return;
+                }
+                
+                if (password.length < 6) {
+                    showMessage(registerMessage, 'Password must be at least 6 characters.', 'error');
+                    return;
+                }
+                
+                if (currentRole === 'student' && (!studentId || !gradeLevel)) {
+                    showMessage(registerMessage, 'Student ID and grade level are required for students.', 'error');
+                    return;
+                }
+                
+                // Check if username already exists
+                const users = JSON.parse(localStorage.getItem('balintawak_users')) || [];
+                const existingUser = users.find(u => u.username === username);
+                
+                if (existingUser) {
+                    showMessage(registerMessage, 'Username already exists. Please choose another.', 'error');
+                    return;
+                }
+                
+                // Create new user object
+                const newUser = {
+                    username,
+                    password,
+                    fullName,
+                    email,
+                    role: currentRole,
+                    studentId: currentRole === 'student' ? studentId : '',
+                    gradeLevel: currentRole === 'student' ? gradeLevel : '',
+                    registrationDate: new Date().toISOString()
+                };
+                
+                // Save to localStorage
+                users.push(newUser);
+                localStorage.setItem('balintawak_users', JSON.stringify(users));
+                
+                // Show success message
+                showMessage(registerMessage, `Registration successful! Welcome to Balintawak Elementary School, ${fullName}. You can now login.`, 'success');
+                
+                // Reset form and switch to login after 3 seconds
+                setTimeout(() => {
+                    registerForm.reset();
+                    registerMessage.style.display = 'none';
+                    registerSection.classList.remove('active');
+                    loginSection.classList.add('active');
+                }, 3000);
+            });
+            
+            // Initialize the form for the default role
+            updateRegistrationFormForRole();
+            
+            // Add some demo users for testing
+            const demoUsers = [
+                {
+                    username: 'student2023',
+                    password: 'password123',
+                    fullName: 'Juan Dela Cruz',
+                    email: 'juan@example.com',
+                    role: 'student',
+                    studentId: 'BES-2023-001',
+                    gradeLevel: '5',
+                    registrationDate: '2023-08-15'
+                },
+                {
+                    username: 'teacher_smith',
+                    password: 'teacher123',
+                    fullName: 'Maria Smith',
+                    email: 'msmith@balelem.edu',
+                    role: 'teacher',
+                    studentId: '',
+                    gradeLevel: '',
+                    registrationDate: '2023-08-10'
+                }
+            ];
+            
+            // Only add demo users if no users exist yet
+            if (!localStorage.getItem('balintawak_users')) {
+                localStorage.setItem('balintawak_users', JSON.stringify(demoUsers));
+            }
+        });
+    </script>
+</body>
+</html>
